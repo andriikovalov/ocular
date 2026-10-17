@@ -25,8 +25,10 @@ function openTimeSetter() {
   timeOverlay.setAttribute('aria-hidden', 'false');
 }
 
-function setTimeFromUserInput() {
+function setTimeFromUserInput(event) {
   if (!timeSetterActive) return;
+  event.preventDefault();
+  event.stopPropagation();
   setCurrentTime();
   timeSetterActive = false;
   timeOverlay.hidden = true;
@@ -69,7 +71,7 @@ form.addEventListener('submit', (event) => {
 setCurrentTime();
 renderObservations();
 setTimeButton.addEventListener('click', openTimeSetter);
-document.addEventListener('pointerdown', setTimeFromUserInput);
+timeOverlay.addEventListener('click', setTimeFromUserInput);
 document.addEventListener('keydown', setTimeFromUserInput);
 
 let deferredInstall;
