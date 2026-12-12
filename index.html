@@ -33,10 +33,15 @@
       <form class="observation-form" id="observation-form">
         <fieldset>
           <legend>Time of sight</legend>
-          <label for="observation-time">UTC date and time</label>
+          <label for="observation-date">UTC date</label>
           <div class="time-input-row">
             <button class="secondary-button" id="set-time-button" type="button">Set</button>
-            <input id="observation-time" name="time" type="datetime-local" step="1" required />
+            <input id="observation-date" name="date" type="date" required />
+          </div>
+          <div class="time-fields" role="group" aria-label="UTC time">
+            <label for="observation-hour">Hour <select id="observation-hour" name="hour" required></select></label>
+            <label for="observation-minute">Minute <select id="observation-minute" name="minute" required></select></label>
+            <label for="observation-second">Second <select id="observation-second" name="second" required></select></label>
           </div>
         </fieldset>
 

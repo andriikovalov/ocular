@@ -3,20 +3,31 @@ const form = document.querySelector('#observation-form');
 const savedSection = document.querySelector('.saved-observations');
 const observationList = document.querySelector('#observation-list');
 const observationCount = document.querySelector('#observation-count');
-const timeInput = document.querySelector('#observation-time');
+const dateInput = document.querySelector('#observation-date');
+const hourInput = document.querySelector('#observation-hour');
+const minuteInput = document.querySelector('#observation-minute');
+const secondInput = document.querySelector('#observation-second');
 const setTimeButton = document.querySelector('#set-time-button');
 const timeOverlay = document.querySelector('#time-overlay');
 let observations = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 let timeSetterActive = false;
 
-function setCurrentTime() {
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  timeInput.value = now.toISOString().slice(0, 19);
+function populateTimeSelect(select, count) {
+  const options = Array.from({ length: count }, (_, value) => {
+    const option = document.createElement('option');
+    option.value = String(value).padStart(2, '0');
+    option.textContent = option.value;
+    return option;
+  });
+  select.replaceChildren(...options);
 }
 
-function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(observations));
+function setCurrentTime() {
+  const now = new Date();
+  dateInput.value = now.toISOString().slice(0, 10);
+  hourInput.value = String(now.getUTCHours()).padStart(2, '0');
+  minuteInput.value = String(now.getUTCMinutes()).padStart(2, '0');
+  secondInput.value = String(now.getUTCSeconds()).padStart(2, '0');
 }
 
 function openTimeSetter() {
@@ -33,6 +44,10 @@ function setTimeFromUserInput(event) {
   timeSetterActive = false;
   timeOverlay.hidden = true;
   timeOverlay.setAttribute('aria-hidden', 'true');
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(observations));
 }
 
 function formatAltitude(observation) {
@@ -56,7 +71,7 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   const formData = new FormData(form);
   observations.unshift({
-    time: formData.get('time'),
+    time: `${formData.get('date')}T${formData.get('hour')}:${formData.get('minute')}:${formData.get('second')}Z`,
     degrees: formData.get('degrees'),
     minutes: formData.get('minutes'),
     horizon: formData.get('horizon'),
@@ -68,6 +83,9 @@ form.addEventListener('submit', (event) => {
   document.querySelector('[name="degrees"]').focus();
 });
 
+populateTimeSelect(hourInput, 24);
+populateTimeSelect(minuteInput, 60);
+populateTimeSelect(secondInput, 60);
 setCurrentTime();
 renderObservations();
 setTimeButton.addEventListener('click', openTimeSetter);
